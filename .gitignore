@@ -25,6 +25,42 @@ explainer_videos/
 faces_reimagined/
 fac_to_jpg/
 
+# Legacy 3B from-scratch training & prep scripts (not part of Opal app)
+train.py
+train_all.py
+train_vq.py
+train_image.py
+train_video.py
+data.py
+talk_data.py
+distill_data.py
+gqa.py
+long_context.py
+recaption.py
+scan_photos.py
+image_prep.py
+video_prep.py
+video_fit_test.py
+check_4step.py
+check_video_fast.py
+demo_video.py
+monitor.py
+MONITOR_DATA.md
+PLAN_IMAGE_VIDEO.md
+test_checkpoint.py
+start_detached.ps1
+start_image_training.ps1
+start_video_training.ps1
+watch_training.ps1
+phone_firewall.ps1
+opal/model.py
+opal/tokenizer.py
+opal/vq.py
+opal/checkpoint.py
+ui/monitor.html
+ui/monitor_image.html
+ui/monitor_video.html
+
 # Third-party cloned repos & binaries under tools/ (keep Opal helper scripts)
 tools/*
 !tools/__init__.py

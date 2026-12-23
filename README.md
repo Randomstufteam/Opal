@@ -11,6 +11,10 @@
 ![Platform](https://img.shields.io/badge/Windows-NVIDIA_CUDA-76b900?style=for-the-badge)
 ![Privacy](https://img.shields.io/badge/100%25_Local-No_Cloud_APIs-444?style=for-the-badge)
 
+<br/><br/>
+
+[![Download Opal Setup.exe](https://img.shields.io/badge/Download-Opal_Setup.exe_(Windows)-1f6f68?style=for-the-badge&logo=windows)](https://github.com/Randomstufteam/Opal/releases/latest)
+
 </div>
 
 <p align="center">
@@ -105,13 +109,20 @@ flowchart LR
 
 ---
 
-## Quick Start & Downloading Models
+## Easy Install (No Command Line)
 
-### 1. Prerequisites
-- **Windows 10/11** with an **NVIDIA GPU (8 GB+ VRAM)** and up-to-date drivers (CUDA 12/13)
-- **Python 3.12**
+1. Download **`Opal Setup.exe`** from [**Latest Releases**](https://github.com/Randomstufteam/Opal/releases/latest) and double-click it.
+2. **Automatic GPU & Memory Check:** Setup scans your graphics card, VRAM, and system RAM, clearly shows which studios run on your PC (**CPU-only**, **4–6 GB GPU**, or **8 GB+ NVIDIA GPU**), and lets you check which studio packs to download right inside the installer — no terminal or Python install required.
+3. Click **Open Opal** when done. Even on CPU-only laptops or integrated graphics, **Chat (`Opal Nano 1` / `Flash Super 1`)** and **TTS 1** automatically run cleanly in CPU mode instead of failing.
 
-### 2. Clone & Install Dependencies
+| Hardware Detected | What Runs |
+|---|---|
+| **CPU Only / Integrated GPU (< 4 GB VRAM)** | Chat & Code (`Opal Nano 1`, `Opal Flash Super 1`), `Opal TTS 1` (`Kokoro-82M`) |
+| **4 – 6 GB NVIDIA GPU** | Everything above + `Opal 1` / `Flash 1` Chat on GPU + `Opal Image` / `Flash` / `Power` (at 6 GB+) |
+| **8 GB+ NVIDIA GPU** | **All 8 studios on GPU** including **Opal Power 1 (27B)**, **Opal Video Power (22B + Audio)**, **Opal Worlds (6-DOF)**, **Opal 3D (TRELLIS.2)**, **Voice Cloning TTS**, and **ACE-Step Music** |
+
+<details>
+<summary>Developer / Manual Setup (Command Line)</summary>
 
 ```powershell
 git clone https://github.com/Randomstufteam/Opal.git
@@ -120,39 +131,19 @@ cd Opal
 python -m venv .venv
 .venv\Scripts\python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
 .venv\Scripts\python -m pip install transformers diffusers accelerate safetensors pillow tokenizers huggingface_hub torchao einops ftfy scipy imageio-ffmpeg easydict
-```
 
-*(Studio-specific isolated virtual environments for external toolkits such as `tools/trellis2`, `tools/qwen-tts`, `tools/ace-step`, `tools/ace-step-1.5`, and `tools/bonsai-image` can live alongside `.venv`; `server.py` automatically detects them or falls back to `.venv`.)*
-
-### 3. Download Models
-
-- **Chat & Code** (`Opal 1`, `Flash 1`, `Flash Super 1`, `Nano 1`, `Power 1`) and **Opal Image** (`FLUX.2 [klein] 4B`) **download automatically on first launch** directly inside Opal.
-- For all other studios (`Worlds`, `Video`, `Video Power`, `Image Flash`, `Image Power`, `3D`, `TTS`, `Music`), use the included downloader:
-
-```powershell
-# See all studios, VRAM usage, and licenses
+# Optional: inspect & pre-download studio model packs
 .venv\Scripts\python download_models.py --list
-
-# Download individual studios as needed (example: Opal Worlds + TTS + Music)
 .venv\Scripts\python download_models.py --studio worlds tts music-power
 
-# Or download everything at once
-.venv\Scripts\python download_models.py --all
-```
-
-> **Note for Opal 3D (`--studio 3d`):** `microsoft/TRELLIS.2-4B` is open, while `facebook/dinov3-vitl16-pretrain-lvd1689m` is a gated Meta repository. Accept its license on Hugging Face, set `$env:HF_TOKEN="hf_..."` (or run `huggingface-cli login`), and pass `--studio 3d --include-gated`.
-
-### 4. Launch Opal
-
-```powershell
+# Launch web UI (http://127.0.0.1:8000) or build Opal Setup.exe (requires pywebview & pyinstaller)
 .venv\Scripts\python server.py
+.venv\Scripts\python build_app.py
 ```
 
-Open **`http://127.0.0.1:8000`** in your browser — or package a standalone Windows desktop app & installer (`Opal.exe` / `Opal Setup.exe`) with:
+*(Note: `Opal 3D` uses Meta's gated `facebook/dinov3-vitl16-pretrain-lvd1689m` — accept its license on Hugging Face, set `$env:HF_TOKEN`, and pass `--studio 3d --include-gated`.)*
 
-```powershell
-.venv\Scripts\python build_app.py   # requires pywebview & pyinstaller
-```
+</details>
 
 ---
 

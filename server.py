@@ -5,6 +5,10 @@ Opal Power 1: PrismML's Ternary Bonsai 2 27B (Apache 2.0), packed PTQ1_0, run by
 import atexit, base64, hashlib, json, os, re, shutil, subprocess, threading, time, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from opal import web
+try:
+    from opal import hardware
+except Exception:
+    hardware = None
 
 # thinking level -> thinking budget in tokens. Budgets are caps, not targets: Opal stops thinking when it's done.
 # Ultra = 1-10 agents in turn, each with this budget.
@@ -46,8 +50,23 @@ ENGINE = {"power": "llama.cpp-prism"}
 # Qwen ships the 0.8B with thinking off: its thinking loops (measured: 1,000+ tokens on "7 times 8").
 # So Flash Super always answers straight away; the thinking level only changes how many Ultra agents run.
 NO_THINK = {"flash super", "nano"}                           # SmolLM2 has no thinking mode
-# OPAL_CPU: opal_app.py found training on the graphics card and the user picked the processor (user, 2026-11-15)
-CPU = os.environ.get("OPAL_CPU") == "1"
+_HW = None
+
+
+def _hw_info():
+    global _HW
+    if _HW is None:
+        _HW = hardware.detect() if hardware else {"ram_gb": 0.0, "gpu_name": "Unknown", "vram_gb": 0.0, "nvidia": False, "tier": "cpu", "summary": "", "studios": []}
+    return _HW
+
+
+# OPAL_CPU: opal_app.py found training on the graphics card and the user picked the processor (user, 2026-11-15);
+# otherwise automatically fall back to CPU mode if no >= 3.5 GB NVIDIA GPU is detected.
+if "OPAL_CPU" in os.environ:
+    CPU = os.environ.get("OPAL_CPU") == "1"
+else:
+    _hw = _hw_info()
+    CPU = not (_hw.get("nvidia") and _hw.get("vram_gb", 0) >= 3.5)
 CPU_MODELS = {"nano", "flash super"}
 now = {"name": None, "llama": None}
 atexit.register(lambda: now["llama"] and now["llama"].terminate())
@@ -626,6 +645,8 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[\w.-]{1,80}\.js", name) or not os.path.exists(path):
                 return self.send_error(404)
             return self.send(open(path, "rb").read(), "application/javascript; charset=utf-8")
+        if self.path == "/system":
+            return self.send(json.dumps(_hw_info()).encode("utf-8"), "application/json")
         legal = LEGAL_FILES.get(self.path)
         if legal:
             if not os.path.exists(legal):

@@ -8,10 +8,12 @@
   :root {
     --bg:#f2f0eb; --sheet:#faf9f6; --fg:#1f1d1a; --muted:#77716a; --row:#ffffff; --sep:#e6e2da; --press:#efece6;
     --accent:#1f6f68; --accent-fg:#fff; --danger:#b8443b; --track:#e0dcd4; --ease:cubic-bezier(.22,1,.36,1);
+    --gpu-bg:#e5f4ef; --gpu-fg:#145c4b; --cpu-bg:#e8f0fa; --cpu-fg:#1d4e89; --lim-bg:#f0ede7; --lim-fg:#7a736b;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#181816; --sheet:#1f1e1c; --fg:#eceae6; --muted:#9d978f; --row:#2a2927; --sep:#373531; --press:#33322f;
-            --accent:#6cc4b6; --accent-fg:#10201e; --danger:#e07067; --track:#3a3835; }
+            --accent:#6cc4b6; --accent-fg:#10201e; --danger:#e07067; --track:#3a3835;
+            --gpu-bg:#17342d; --gpu-fg:#79d4bc; --cpu-bg:#1c2c42; --cpu-fg:#8fb8f0; --lim-bg:#2e2c28; --lim-fg:#8e8880; }
   }
   * { box-sizing:border-box; }
   html, body { height:100%; }
@@ -22,16 +24,14 @@
   [hidden] { display:none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 
-  /* one page at a time: content in the middle, buttons at the bottom; each page fades in once */
-  .page { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:56px 40px 32px; }
+  .page { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:42px 40px 28px; }
   .page.in, .page.back { animation:in .4s var(--ease) both; }
   @keyframes in { from { opacity:0; transform:translateY(8px); } }
-  .content { width:100%; max-width:472px; flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .content { width:100%; max-width:560px; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; text-align:center; }
   .content.mid { justify-content:center; }
-  .foot { width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .foot { width:100%; max-width:400px; display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:14px; flex:none; }
 
-  /* the one rich thing: a real opal, milky, with play of colour only inside the stone */
-  .stone { width:112px; height:92px; border-radius:50%; flex:none;
+  .stone { width:108px; height:88px; border-radius:50%; flex:none;
            background:
              radial-gradient(ellipse 30% 20% at 34% 22%, #ffffffd8, #fff0 70%),
              radial-gradient(ellipse 44% 24% at 62% 56%, #2fb49bb3, #2fb49b00 70%),
@@ -42,11 +42,15 @@
              radial-gradient(ellipse at 45% 35%, #f6f7f3, #e0e3de 55%, #c2c7c0);
            box-shadow:inset 0 -10px 18px #00000024, inset 0 2px 3px #fff, 0 18px 28px -14px #00000066; }
   .stone.dim { filter:grayscale(1); opacity:.7; }
-  h1 { margin:28px 0 8px; font:400 32px/1.2 "Iowan Old Style", Georgia, serif; }
-  .lead { margin:0 0 32px; color:var(--muted); max-width:400px; }
+  h1 { margin:22px 0 8px; font:400 30px/1.2 "Iowan Old Style", Georgia, serif; }
+  .lead { margin:0 0 22px; color:var(--muted); max-width:460px; }
 
-  /* feature list: grey line icon, one line in the main colour, one muted */
-  .features { width:100%; display:flex; flex-direction:column; gap:20px; text-align:left; }
+  .hw-pill { width:100%; background:var(--row); border-radius:12px; padding:12px 16px; margin-bottom:14px; text-align:left;
+             box-shadow:0 0 0 1px var(--sep); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .hw-pill b { display:block; font-weight:600; font-size:14px; }
+  .hw-pill small { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+
+  .features { width:100%; max-width:472px; display:flex; flex-direction:column; gap:18px; text-align:left; }
   .feature { display:flex; gap:16px; align-items:flex-start; }
   .feature b { display:block; font-weight:500; }
   .feature small { display:block; color:var(--muted); font-size:13px; }
@@ -54,49 +58,53 @@
   .glyph { width:24px; height:24px; flex:none; margin-top:1px; color:var(--muted); }
   svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 
-  /* grouped list with switches */
   .group { width:100%; background:var(--row); border-radius:12px; overflow:hidden; text-align:left; box-shadow:0 0 0 1px var(--sep); }
-  .row { display:flex; align-items:center; gap:12px; padding:0 16px; min-height:56px; cursor:pointer; position:relative; transition:background-color .15s; }
+  .studio-scroll { width:100%; flex:1; min-height:0; overflow-y:auto; background:var(--row); border-radius:12px; text-align:left; box-shadow:0 0 0 1px var(--sep); }
+  .row { display:flex; align-items:center; gap:12px; padding:0 16px; min-height:54px; cursor:pointer; position:relative; transition:background-color .15s; }
   .row:active { background:var(--press); }
-  .row + .row::before { content:""; position:absolute; top:0; right:0; left:52px; border-top:1px solid var(--sep); }
+  .row + .row::before { content:""; position:absolute; top:0; right:0; left:16px; border-top:1px solid var(--sep); }
   .row .text { flex:1; min-width:0; padding:8px 0; }
-  .row b { display:block; font-weight:500; }
-  .row small { display:block; color:var(--muted); font-size:13px; }
+  .row b { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:500; font-size:14px; }
+  .row small { display:block; color:var(--muted); font-size:12.5px; margin-top:1px; }
+  .row.disabled { cursor:default; opacity:.68; }
   .row .glyph { margin:0; }
-  .note { width:100%; text-align:left; color:var(--muted); font-size:13px; margin:8px 0 0; padding:0 16px; }
-  .error { color:var(--danger); font-size:13px; margin-top:16px; text-align:center; }
 
-  /* switch */
+  .badge { font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .badge.gpu { background:var(--gpu-bg); color:var(--gpu-fg); }
+  .badge.cpu { background:var(--cpu-bg); color:var(--cpu-fg); }
+  .badge.limited { background:var(--lim-bg); color:var(--lim-fg); }
+
+  .note { width:100%; text-align:left; color:var(--muted); font-size:12.5px; margin:8px 0 0; padding:0 4px; }
+  .row-actions { width:100%; display:flex; justify-content:space-between; align-items:center; margin:8px 0 0; padding:0 4px; }
+  .error { color:var(--danger); font-size:13px; margin-top:12px; text-align:center; }
+
   .switch { -webkit-appearance:none; appearance:none; width:44px; height:26px; border-radius:13px; background:var(--track); margin:0;
             position:relative; cursor:pointer; transition:background-color .2s; flex:none; }
   .switch::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff;
                    box-shadow:0 1px 3px #00000033; transition:transform .2s var(--ease); }
   .switch:checked { background:var(--accent); }
   .switch:checked::after { transform:translateX(18px); }
+  .switch:disabled { opacity:.45; cursor:default; }
 
-  /* buttons */
-  .btn { width:100%; height:48px; border:0; border-radius:12px; cursor:pointer; font-weight:500; font-size:15px;
+  .btn { width:100%; height:46px; border:0; border-radius:12px; cursor:pointer; font-weight:500; font-size:15px;
          transition:transform .15s var(--ease), background-color .15s, opacity .15s; }
   .btn:active { transform:scale(.98); }
   .btn:disabled { opacity:.5; cursor:default; }
   .primary { color:var(--accent-fg); background:var(--accent); }
   .primary:hover { background:color-mix(in srgb, var(--accent) 88%, var(--fg)); }
   .danger { color:#fff; background:var(--danger); }
-  .link { background:none; border:0; color:var(--muted); cursor:pointer; padding:8px 12px; border-radius:8px; transition:background-color .15s, color .15s; }
+  .link { background:none; border:0; color:var(--muted); cursor:pointer; padding:6px 12px; border-radius:8px; font-size:13px; transition:background-color .15s, color .15s; }
   .link:hover { color:var(--fg); background:var(--press); }
-  .hint { color:var(--muted); font-size:12px; }
 
-  /* installing: the stone inside a turning ring */
   .ring { position:relative; width:148px; height:148px; display:grid; place-items:center; }
   .ring svg { position:absolute; inset:0; animation:spin 1.1s linear infinite; }
   .ring circle { stroke-width:3; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
-  /* done: a check that draws itself */
   .check { width:72px; height:72px; border-radius:50%; background:var(--c, var(--accent)); color:var(--accent-fg); display:grid; place-items:center; }
   .check svg { width:36px; height:36px; stroke-width:3; stroke-dasharray:30; stroke-dashoffset:30; animation:draw .5s .2s var(--ease) forwards; }
   @keyframes draw { to { stroke-dashoffset:0; } }
-  .callout { width:100%; display:flex; gap:12px; text-align:left; padding:12px 16px; border-radius:12px; margin-top:4px;
+  .callout { width:100%; max-width:460px; display:flex; gap:12px; text-align:left; padding:12px 16px; border-radius:12px; margin-top:4px;
              background:var(--row); box-shadow:0 0 0 1px var(--sep); }
   .callout .glyph { width:20px; height:20px; }
   .callout b { font-weight:500; }
@@ -109,24 +117,45 @@
   <div class="content">
     <div class="stone"></div>
     <h1>Add Opal to this PC</h1>
-    <p class="lead">Chat, code, image, video, 3D, speech, and music — all locally on your own computer</p>
+    <p class="lead">Local Chat, Code, Image, Video, Open Worlds, 3D, TTS, and Music — right-sized for your hardware</p>
+    <div class="hw-pill">
+      <div>
+        <b id="hwTitle">Checking your GPU &amp; memory…</b>
+        <small id="hwSub">Detecting available VRAM and system RAM</small>
+      </div>
+      <span class="badge gpu" id="hwBadge" hidden>Ready</span>
+    </div>
     <div class="features">
       <div class="feature"><svg class="glyph" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <div><b>Everything in one install</b><small>Setup adds the app and its shortcuts. Opal's model downloads the first time you chat</small><small class="path" data-folder></small></div></div>
-      <div class="feature"><svg class="glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
-        <div><b>Runs on your graphics card</b><small>Closing Opal frees it again</small></div></div>
+        <div><b>No command line required</b><small>Setup installs Opal, checks what fits your GPU/RAM, and downloads selected models for you</small><small class="path" data-folder></small></div></div>
       <div class="feature"><svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <div><b>Private and open-weight</b><small>Everything stays on this PC. Third-party model notices are in NOTICE. Uninstall any time from Settings → Apps</small></div></div>
+        <div><b>Private and open-weight</b><small>Everything runs locally on your PC. Third-party notices are in NOTICE. Uninstall anytime from Settings → Apps</small></div></div>
     </div>
   </div>
-  <div class="foot"><button class="btn primary" data-go="options">Continue</button></div>
+  <div class="foot"><button class="btn primary" data-go="studios">Continue</button></div>
+</section>
+
+<section class="page" data-page="studios" hidden>
+  <div class="content">
+    <h1 style="margin-top:4px">What runs on your PC</h1>
+    <p class="lead" id="studioLead" style="margin-bottom:14px">Compatible studios are enabled below. Select any extra model packs to download now, or skip and download later.</p>
+    <div class="studio-scroll" id="studioList"></div>
+    <div class="row-actions">
+      <span class="note" style="margin:0">Chat &amp; Opal Image auto-download on first open.</span>
+      <button type="button" class="link" id="selectCompat" style="white-space:nowrap">Select all compatible</button>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn primary" data-go="options">Continue</button>
+    <button class="link" data-go="welcome" data-dir="back">Back</button>
+  </div>
 </section>
 
 <section class="page" data-page="options" hidden>
   <div class="content">
     <h1 style="margin-top:8px">Shortcuts</h1>
-    <p class="lead">Choose where Opal shows up. Run setup again to change this</p>
-    <div class="group">
+    <p class="lead">Choose where Opal shows up. Run setup again anytime to update choices</p>
+    <div class="group" style="max-width:472px">
       <label class="row"><svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
         <span class="text"><b>Start menu</b><small>Press the Windows key and type “Opal”</small></span>
         <input type="checkbox" class="switch" id="start" role="switch" checked></label>
@@ -134,15 +163,15 @@
         <span class="text"><b>Desktop</b><small>An Opal icon on your desktop</small></span>
         <input type="checkbox" class="switch" id="desktop" role="switch" checked></label>
     </div>
-    <div class="group" style="margin-top:24px">
+    <div class="group" style="margin-top:20px;max-width:472px">
       <label class="row"><svg class="glyph" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
         <span class="text"><b>Opal Code</b><small>Also add the coding agent</small></span>
         <input type="checkbox" class="switch" id="code" role="switch" checked></label>
     </div>
-    <p class="note">Opal Code suggests commands, and nothing runs until you click Run</p>
+    <p class="note" style="max-width:472px">Opal Code suggests commands, and nothing runs until you click Run</p>
     <div class="error" id="optError" role="alert" hidden></div>
   </div>
-  <div class="foot"><button class="btn primary" id="install">Install</button><button class="link" data-go="welcome" data-dir="back">Back</button></div>
+  <div class="foot"><button class="btn primary" id="install">Install</button><button class="link" data-go="studios" data-dir="back">Back</button></div>
 </section>
 
 <section class="page" data-page="working" hidden>
@@ -150,7 +179,8 @@
     <div class="ring"><svg viewBox="0 0 148 148"><circle cx="74" cy="74" r="70" stroke="var(--track)"/>
       <circle cx="74" cy="74" r="70" stroke="var(--accent)" stroke-dasharray="90 400"/></svg>
       <div class="stone"></div></div>
-    <h1 style="font-size:24px">Installing Opal…</h1>
+    <h1 style="font-size:24px" id="workTitle">Installing Opal…</h1>
+    <p class="lead" id="workMsg" style="margin-bottom:0">Setting up app files and shortcuts</p>
   </div>
 </section>
 
@@ -160,10 +190,9 @@
     <h1>Opal is installed</h1>
     <p class="lead" id="doneText">Find Opal in the Start menu or on your desktop</p>
     <div class="callout" id="notTrained" hidden><svg class="glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
-      <div><b>One download on first use</b><small>Opal downloads its model (about 5 GB) the first time you send a message</small></div></div>
+      <div><b>Automatic first-chat download</b><small>Chat models (~5 GB) download automatically the first time you send a message</small></div></div>
   </div>
-  <div class="foot"><button class="btn primary" id="open">Open Opal</button><button class="link" id="close">Close</button>
-    </div>
+  <div class="foot"><button class="btn primary" id="open">Open Opal</button><button class="link" id="close">Close</button></div>
 </section>
 
 <section class="page" data-page="remove" hidden>
@@ -173,7 +202,7 @@
     <p class="lead">This removes Opal's shortcuts and its entry in Settings → Apps</p>
     <div class="features">
       <div class="feature"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        <div><b>Your chats stay</b><small>Saved chats aren't touched. Models Opal downloaded are removed with it</small></div></div>
+        <div><b>Your chats &amp; models stay safe</b><small>Saved chats and downloaded models aren't touched</small></div></div>
     </div>
     <div class="error" id="rmError" role="alert" hidden></div>
   </div>
@@ -184,14 +213,21 @@
   <div class="content mid">
     <div class="check" style="--c:var(--muted)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1>Opal was removed</h1>
-    <p class="lead">Run Opal Setup in Opal's folder to add it back</p>
+    <p class="lead">Run Opal Setup anytime to add it back</p>
   </div>
   <div class="foot"><button class="btn primary" id="bye">Done</button></div>
 </section>
+
 <script>
-// Opal Setup.exe fills these in through its Python bridge; the defaults let the page be previewed on its own
-// (?mode=uninstall shows that side)
-const SETUP = { mode: new URLSearchParams(location.search).get("mode") || "install", folder: "C:\\Users\\Conno\\dev\\Opal", trained: false };
+const SETUP = { mode: new URLSearchParams(location.search).get("mode") || "install", folder: "%LOCALAPPDATA%\\Programs\\Opal", trained: false };
+const PREVIEW_HW = {
+  ram_gb: 16.0, gpu_name: "NVIDIA GeForce RTX 4060", vram_gb: 8.0, nvidia: true, tier: "8gb+",
+  summary: "Full suite supported — NVIDIA GeForce RTX 4060 (8.0 GB VRAM) + 16.0 GB RAM.",
+  studios: [
+    { id: "chat", name: "Chat & Code (All Models)", status: "gpu", badge: "Runs on GPU", detail: "Opal 1, Flash, Nano & Power 1 (27B)", selectable: false, auto: true },
+    { id: "tts", name: "Opal TTS 1 (Kokoro-82M)", status: "gpu", badge: "Runs on GPU", detail: "~0.5 GB VRAM or CPU speech synthesis", selectable: true, recommended: false, auto: false }
+  ]
+};
 const api = () => window.pywebview && window.pywebview.api;
 const $ = id => document.getElementById(id);
 
@@ -199,28 +235,63 @@ function show(name, back) {
   document.querySelectorAll("[data-page]").forEach(p => {
     const on = p.dataset.page === name;
     p.hidden = !on;
-    if (on) { p.classList.remove("in", "back"); void p.offsetWidth; p.classList.add(back ? "back" : "in"); }  // replay entrance
+    if (on) { p.classList.remove("in", "back"); void p.offsetWidth; p.classList.add(back ? "back" : "in"); }
   });
   document.body.className = name;
 }
 
 async function ask(name, body = {}) {
-  if (!api()) return wait(300);                                   // page preview: pretend it worked
+  if (!api()) return wait(300);
   const r = await api()[name](body);
   if (r && r.error) throw new Error(r.error);
+  return r;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const close = () => api() ? api().close() : window.close();
-function fail(el, msg) { el.hidden = true; void el.offsetWidth; el.textContent = msg; el.hidden = false; }  // re-announces each time
+function fail(el, msg) { el.hidden = true; void el.offsetWidth; el.textContent = msg; el.hidden = false; }
+
+function renderHardware(hw) {
+  const vram = hw.vram_gb ? `${hw.vram_gb.toFixed(1)} GB VRAM` : "No dedicated GPU";
+  $("hwTitle").textContent = `${hw.gpu_name} · ${vram} · ${(hw.ram_gb || 0).toFixed(1)} GB RAM`;
+  $("hwSub").textContent = hw.summary || "";
+  const b = $("hwBadge");
+  b.hidden = false;
+  b.textContent = hw.tier === "8gb+" ? "8 GB+ Ready" : hw.tier === "cpu" ? "CPU Ready" : `${hw.vram_gb} GB GPU`;
+  b.className = "badge " + (hw.tier === "cpu" ? "cpu" : "gpu");
+
+  const list = $("studioList");
+  list.innerHTML = "";
+  (hw.studios || []).forEach(st => {
+    const row = document.createElement("label");
+    row.className = "row" + (!st.selectable ? " disabled" : "");
+    const right = st.auto
+      ? `<span class="badge gpu" style="background:var(--lim-bg);color:var(--lim-fg)">Auto</span>`
+      : `<input type="checkbox" class="switch studio-chk" data-id="${st.id}" role="switch" ${st.selectable ? "" : "disabled"}>`;
+    row.innerHTML = `<span class="text"><b>${st.name} <span class="badge ${st.status}">${st.badge}</span></b><small>${st.detail}</small></span>${right}`;
+    list.append(row);
+  });
+}
+
+$("selectCompat").onclick = () => {
+  document.querySelectorAll(".studio-chk").forEach(c => { if (!c.disabled) c.checked = true; });
+};
 
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go, b.dataset.dir === "back"));
 
 $("install").onclick = async () => {
-  const opts = { start: $("start").checked, desktop: $("desktop").checked, code: $("code").checked };
+  const studios = [...document.querySelectorAll(".studio-chk:checked")].map(c => c.dataset.id);
+  const opts = { start: $("start").checked, desktop: $("desktop").checked, code: $("code").checked, studios };
   if (!opts.start && !opts.desktop) return fail($("optError"), "Turn on the Start menu or Desktop so you can find Opal.");
-  $("optError").hidden = true; show("working");
-  try { await Promise.all([ask("install", opts), wait(1400)]); }
-  catch (e) { show("options", true); fail($("optError"), "Setup couldn't finish: " + e.message); return; }
+  $("optError").hidden = true;
+  $("workMsg").textContent = studios.length ? `Installing Opal and downloading ${studios.length} studio pack(s)…` : "Setting up app files and shortcuts";
+  show("working");
+  const poll = setInterval(async () => {
+    if (!api() || !api().progress) return;
+    try { const p = await api().progress(); if (p && p.msg) $("workMsg").textContent = p.msg; } catch {}
+  }, 500);
+  try { await Promise.all([ask("install", opts), wait(1200)]); }
+  catch (e) { clearInterval(poll); show("options", true); fail($("optError"), "Setup couldn't finish: " + e.message); return; }
+  clearInterval(poll);
   $("doneText").textContent = opts.start && opts.desktop ? "Find Opal in the Start menu or on your desktop"
     : opts.start ? "Find Opal in the Start menu" : "Find Opal on your desktop";
   $("notTrained").hidden = SETUP.trained;
@@ -237,12 +308,17 @@ $("remove").onclick = async () => {
 let started = false;
 async function start() {
   if (started) return; started = true;
-  if (api()) Object.assign(SETUP, await api().setup());
+  let hw = PREVIEW_HW;
+  if (api()) {
+    Object.assign(SETUP, await api().setup());
+    if (api().hardware) hw = await api().hardware();
+  }
+  renderHardware(hw);
   document.querySelectorAll("[data-folder]").forEach(e => e.textContent = SETUP.folder);
   show(SETUP.mode === "uninstall" ? "remove" : "welcome");
 }
 window.addEventListener("pywebviewready", start);
-setTimeout(() => { if (!window.pywebview) start(); }, 400);       // opened outside Opal Setup (preview)
+setTimeout(() => { if (!window.pywebview) start(); }, 400);
 </script>
 </body>
 </html>

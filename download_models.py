@@ -143,8 +143,9 @@ def _ensure_taehv_safetensors(pth_name: str, out_safetensors: Path):
     try:
         import torch
         from safetensors.torch import save_file
-    except ImportError as e:
-        raise RuntimeError(f"Converting {pth_name} to .safetensors requires torch & safetensors: {e}") from e
+    except ImportError:
+        print(f"  Saved {pth_name} (safetensors conversion will run when PyTorch runtime is ready).")
+        return
     out_safetensors.parent.mkdir(parents=True, exist_ok=True)
     sd = torch.load(str(pth_path), map_location="cpu", weights_only=True)
     save_file(sd, str(out_safetensors))
@@ -187,8 +188,9 @@ def _ensure_umt5_8bit():
         import torch
         from torchao.quantization import Int8WeightOnlyConfig
         from transformers import UMT5EncoderModel, TorchAoConfig as TextAoConfig
-    except ImportError as e:
-        raise RuntimeError(f"Building models/wan2.2-text-reader-8bit requires torch, transformers, and torchao: {e}") from e
+    except ImportError:
+        print("  Downloaded text_encoder -> models/fastwan2.2-ti2v-5b (8-bit quantization runs on first launch).")
+        return
     print("  Quantizing CPU 8-bit umT5-XXL -> models/wan2.2-text-reader-8bit ...")
     part = ROOT / "models" / "wan2.2-text-reader-8bit.part"
     if part.exists():

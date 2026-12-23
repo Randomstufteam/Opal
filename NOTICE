@@ -1,0 +1,186 @@
+Opal
+
+Opal's chat models are based on Qwen3.5-4B (Opal 1), Qwen3.5-2B (Opal Flash 1) and Qwen3.5-0.8B
+(Opal Flash Super 1) by the Qwen team, Alibaba Cloud (https://huggingface.co/Qwen), licensed under the Apache License 2.0
+(see LICENSE-Qwen).
+
+Modified by the Opal team: converted to GGUF and quantized to 8 bits (Q8_0),
+and run with Opal's own system prompt, thinking budgets, web search and
+multi-agent (Ultra) pipeline. Opal is not made or endorsed by Alibaba Cloud or the Qwen team.
+
+Runs on llama.cpp (https://github.com/ggml-org/llama.cpp), MIT License.
+
+Model files the app downloads on first use are the public GGUF conversions of the
+same Qwen3.5 models published by Unsloth (https://huggingface.co/unsloth), Apache License 2.0.
+
+Opal Nano 1 is based on SmolLM2-135M-Instruct by Hugging Face (https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct),
+Apache License 2.0 (the same license text as LICENSE-Qwen), downloaded on first use as Unsloth's Q8_0 GGUF conversion.
+It runs with Opal's own system prompt and pipeline; it is not made or endorsed by Hugging Face.
+
+Opal Power 1: Created using Bonsai by Prism ML. Opal Power 1 runs Ternary Bonsai 2 27B
+(https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf), copyright 2026-present Prism ML, Inc.,
+Apache License 2.0, downloaded on first use as published (PTQ1_0 packing). It is built from
+Qwen3.8-27B, Copyright 2026 Alibaba Cloud, Apache License 2.0
+(https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/LICENSE). Opal Power 1 uses Opal's own system prompt,
+thinking budgets, web search and Ultra pipeline; it is not made or endorsed by Prism ML or Alibaba Cloud.
+It runs on Prism ML's llama.cpp fork (https://github.com/PrismML-Eng/llama.cpp), MIT License.
+
+Opal Image draws with FLUX.2 [klein] 4B by Black Forest Labs
+(https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), Apache License 2.0, downloaded on first use as
+published (its LICENSE.md is saved next to it). Modified by the Opal team: a LoRA add-on trained by the Opal team
+on public-domain photos (shipped as models/opal-image-addon.safetensors) is merged into its drawing model's weights on
+first use, saved as models/opal-image-4b, and run with 8-bit weights. Opal Image is not made or endorsed by
+Black Forest Labs. Its upscaler is Real-ESRGAN x4plus by Xintao Wang (https://github.com/xinntao/Real-ESRGAN),
+BSD 3-Clause License (see LICENSE-Real-ESRGAN.txt), loaded with spandrel (MIT License). The image engine runs on
+Python (PSF License), PyTorch (BSD-style License), Hugging Face diffusers and transformers (Apache License 2.0),
+torchao (BSD 3-Clause License) and accelerate (Apache License 2.0), downloaded on first use.
+
+Opal Video Power generates video using LTX-2.5 (22B Distilled) by Lightricks Ltd.
+(https://huggingface.co/Lightricks/LTX-2.5), licensed under the LTX-2.x Community License
+Agreement (license date: August 11, 2026; complete verbatim copy included in this repository as
+LICENSE-LTX-2.x and in models/ltx-2.5/LICENSE).
+- Use-Based Restrictions & Acceptable Use Policy (Sections 3.1 & 4): LTX-2.5, any Derivatives of
+  LTX-2.x, and Outputs generated using LTX-2.5 are subject to Section 4 and Attachment A of the
+  LTX-2.x Community License Agreement in their entirety, including all use restrictions and the
+  Lightricks Acceptable Use Policy (https://static.lightricks.com/legal/ltx-acceptable-use-policy.pdf).
+  All users of Opal Video Power are required to comply with Section 4, Attachment A, and the
+  Acceptable Use Policy.
+- Commercial Entities (Sections 2.1 & 3.5): Entities with annual gross revenues of at least
+  USD 10,000,000 (on an aggregative basis including subsidiaries, affiliates, and companies under
+  common Control) must obtain a separate paid Commercial Use Agreement from Lightricks Ltd.
+  (ltxv-licensing@lightricks.com) prior to any use other than a Non-Commercial Purpose as defined
+  in Section 2.2. Using LTX-2.x or Derivatives in a product or service that directly competes with
+  Lightricks' commercial products or services requires a separate commercial license (Attachment A,
+  Clause 20).
+- AI Regulations & Transparency (Section 6 & Attachment A, Clause 5): Outputs generated with Opal
+  Video Power are machine-generated (AI-generated) and include container provenance metadata; users
+  must not remove or circumvent transparency/provenance disclosures and remain responsible for
+  compliance with applicable AI Regulations (including the EU AI Act and California AI Transparency
+  Act).
+- Trademarks & Non-Endorsement (Section 8): Opal Video Power is not an official Lightricks product
+  and is not affiliated with, sponsored by, or endorsed by Lightricks Ltd. Provided "AS IS" without
+  warranties (Sections 9-10).
+- Component provenance & modifications (Sections 3.3 & 3.4):
+  * Diffusion model: unsloth/LTX-2.5-GGUF (distilled/ltx-2.5-22b-distilled-UD-Q2_K_XL.gguf),
+    Unsloth Dynamic 2.0 GGUF quantization of Lightricks/LTX-2.5 distilled weights, subject to the
+    LTX-2.x Community License Agreement (original NOTICE preserved in models/ltx-2.5/NOTICE).
+  * Text encoder: Rootport/Nz-Gemma4-12B-LTX25 (LTX-2.5-gemma4-12b-text-encoder-Q4_K_M.gguf),
+    Q4_K_M GGUF quantization of Lightricks' LTX-2.5 fine-tuned Gemma 4 12B text encoder with
+    projections. Base model Gemma 4 is authored by Google DeepMind under Apache License 2.0
+    (models/ltx-2.5/LICENSE-APACHE-2.0); Lightricks' LTX-2.5 fine-tune and quantized derivative are
+    subject to both Apache License 2.0 and the LTX-2.x Community License Agreement (original
+    NOTICE.md preserved in models/ltx-2.5/NOTICE.md). Not endorsed by Google DeepMind or Lightricks.
+  * Tiny video encoder/decoder: TAEHV (taeltx2_3_wide) by Ollin Boer Bohan
+    (https://github.com/madebyollin/taehv), MIT License (see LICENSE-TAEHV). Converted from PyTorch
+    .pth to .safetensors without weight modification.
+  * Audio VAE & vocoder: unsloth/LTX-2.5-GGUF (vae/ltx-2.5-audio-vae-bf16.safetensors), unmodified
+    mirror of Lightricks/LTX-2.5 audio VAE + vocoder, subject to the LTX-2.x Community License
+    Agreement (original NOTICE preserved in models/ltx-2.5/NOTICE).
+  * Inference runtime: stable-diffusion.cpp (https://github.com/leejet/stable-diffusion.cpp), MIT
+    License (see LICENSE-sd.cpp).
+  * Upscaling & frame generation: NVIDIA Video Effects SDK (nvidia-vfx — RTX Video Super Resolution
+    and Video Frame Generation) on supported NVIDIA GPUs, with FILM (Apache License 2.0) and
+    Real-ESRGAN (BSD 3-Clause, LICENSE-Real-ESRGAN.txt) fallbacks. Opal is not made or endorsed by
+    NVIDIA Corporation.
+
+Opal Image Power draws with Qwen-Image-2512 by the Qwen team, Alibaba Cloud
+(https://huggingface.co/Qwen/Qwen-Image-2512), licensed under the Apache License 2.0 (see
+LICENSE-Qwen), downloaded as the public GGUF quantization by vantagewithai
+(https://huggingface.co/vantagewithai/Qwen-Image-2512-GGUF, Q2_K_M, Apache License 2.0),
+accelerated to 4 steps using the Qwen-Image-2512-Lightning 4-step LoRA by LightX2V / ModelTC
+(https://huggingface.co/lightx2v/Qwen-Image-2512-Lightning, Apache License 2.0).
+- Inference runtime: Python (PSF License), PyTorch (BSD-style License), Hugging Face diffusers and
+  peft (Apache License 2.0), and gguf (MIT License).
+- Text encoder: Qwen2.5-VL-7B-Instruct by Alibaba Cloud (Apache License 2.0), Unsloth GGUF
+  conversion (https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF, Apache License 2.0), run
+  via stable-diffusion.cpp (https://github.com/leejet/stable-diffusion.cpp, MIT License; see
+  LICENSE-sd.cpp).
+- Tiny image decoder: TAEHV (taew2_1.safetensors) by Ollin Boer Bohan
+  (https://github.com/madebyollin/taehv), MIT License (see LICENSE-TAEHV).
+- Upscaling: NVIDIA Video Effects SDK (nvidia-vfx — RTX Video Super Resolution) on supported NVIDIA
+  GPUs, with Real-ESRGAN x4plus (BSD 3-Clause, LICENSE-Real-ESRGAN.txt) fallback.
+- Opal Image Power is not made or endorsed by Alibaba Cloud, the Qwen team, LightX2V, vantagewithai,
+  or NVIDIA.
+
+Opal Image Flash draws with Bonsai Image (bonsai-image-ternary-4B-gemlite-2bit) by Prism ML, Inc.
+(https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit), Copyright 2026-present
+Prism ML, Inc., licensed under the Apache License 2.0 (see LICENSE-Qwen for the Apache 2.0 text).
+Created using Bonsai Image by Prism ML.
+- Built from FLUX.2 [klein] 4B, Copyright 2026 Black Forest Labs (Apache License 2.0), and Qwen3-4B
+  (4-bit HQQ text encoder), Copyright 2024 Alibaba Cloud (Apache License 2.0).
+- Inference runtime: Python (PSF License), PyTorch (BSD-style License), Hugging Face diffusers and
+  transformers (Apache License 2.0), Gemlite and HQQ (Apache License 2.0), and triton-windows (MIT
+  License).
+- Upscaling: NVIDIA Video Effects SDK (nvidia-vfx — RTX Video Super Resolution) on supported NVIDIA
+  GPUs, with Real-ESRGAN x4plus (BSD 3-Clause, LICENSE-Real-ESRGAN.txt) fallback.
+- Opal Image Flash is not made or endorsed by Prism ML, Black Forest Labs, Alibaba Cloud, or NVIDIA.
+
+Opal Video generates and edits video using Wan 2.2 TI2V-5B and FastWan 2.2 TI2V-5B by the Alibaba
+Wan Team (https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B), Apache License 2.0, combined with
+LongLive-Plug by NVIDIA Corporation & Affiliates (Apache License 2.0; third-party notices preserved
+in models/longlive-plug/THIRD_PARTY_NOTICES.md, including Wan, LongLive, and Self-Forcing).
+- Click-to-change object segmentation: SAM 2.1 Hiera Large by Meta / FAIR
+  (https://huggingface.co/facebook/sam2.1-hiera-large), Apache License 2.0.
+- Tiny video encoder/decoder: TAEHV (taew2_2_super) by Ollin Boer Bohan
+  (https://github.com/madebyollin/taehv), MIT License (see LICENSE-TAEHV).
+- Frame interpolation & upscaling: NVIDIA Video Effects SDK (nvidia-vfx — RTX Video Super Resolution
+  and Video Frame Generation) on supported NVIDIA GPUs, with FILM by Google Research (Apache
+  License 2.0), RIFE utilities (Copyright 2021 HolyWu, MIT License), and Real-ESRGAN
+  (realesr-general-x4v3 and RealESRGAN_x4plus, BSD 3-Clause, LICENSE-Real-ESRGAN.txt) fallbacks.
+- Video muxing: imageio-ffmpeg (BSD 2-Clause) wrapping FFmpeg (LGPL/GPL).
+- Opal Video is not made or endorsed by Alibaba, NVIDIA Corporation, Meta, or Google.
+
+Opal Worlds streams unlimited interactive open worlds using LingBot-World 2.0 (LingBot-World-Infinity,
+robbyant/lingbot-world-v2-1.3b-causal-fast) by the Robbyant Team / Ant Group
+(https://github.com/Robbyant/lingbot-world-v2, https://huggingface.co/robbyant/lingbot-world-v2-1.3b-causal-fast),
+licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0; verbatim license text included as LICENSE-LingBot-World).
+- IMPORTANT — NON-COMMERCIAL SHAREALIKE: LingBot-World 2.0 weights and inference code are licensed
+  under CC BY-NC-SA 4.0 for non-commercial use only with attribution; derivative works must be
+  distributed under the same license.
+- Text encoder, tokenizer & VAE: Wan 2.1 umT5-XXL & Wan 2.1 VAE by the Alibaba Wan Team (Apache License
+  2.0) and streaming TAEHV (`taew2_1`) by Ollin Boer Bohan (MIT License, see LICENSE-TAEHV).
+- Optional real-time 2x/4x Frame Generation: NVIDIA Video Effects SDK (nvidia-vfx) on supported
+  NVIDIA GPUs with optical-blend fallback; recording muxed via imageio-ffmpeg / FFmpeg.
+- Outputs are AI-generated and include container provenance metadata (using causal KV-cache streaming
+  with infinite dynamic RoPE and 6-DOF SE(3) Plücker camera steering). Opal Worlds is not affiliated
+  with, sponsored by, or endorsed by Ant Group, Robbyant, Alibaba, Black Forest Labs, or NVIDIA.
+
+Opal 3D and Opal 3D Power generate PBR-textured 3D meshes (with embedded UV base color,
+roughness, and metallic texture maps) from images and optional local FLUX.2 [klein] 4B concept art
+using Microsoft TRELLIS.2-4B (https://huggingface.co/microsoft/TRELLIS.2-4B,
+https://github.com/microsoft/TRELLIS.2), MIT License (see LICENSE-TRELLIS.2).
+- Image conditioning: DINOv3 ViT-L/16 by Meta Platforms, Inc. (licensed under the DINOv3 License;
+  verbatim license text included as LICENSE-DINOv3).
+- Background removal: rembg (MIT License) with U2-Net (Apache License 2.0); does NOT download or
+  use non-commercial RMBG weights.
+- Geometry, sparse ops, UV baking & web viewer: o_voxel, cumesh, flex_gemm (MIT License),
+  nvdiffrast / nvdiffrec_render (NVIDIA Source Code License / BSD 3-Clause), trimesh (MIT License),
+  xatlas (MIT License), and Three.js (https://github.com/mrdoob/three.js, MIT License, see
+  LICENSE-Three.js).
+- Opal 3D (512³ / 1K PBR) and Opal 3D Power (1024³ cascade / 2K PBR) are not made or endorsed
+  by Microsoft Corporation or Meta Platforms, Inc.
+
+Opal TTS 1 synthesizes speech using Kokoro-82M v1.0 by hexgrad
+(https://huggingface.co/hexgrad/Kokoro-82M), Apache License 2.0 (see LICENSE-Qwen), with Misaki
+English G2P (Apache License 2.0, run without GPL phonemizer/espeak-ng).
+- Creative Commons Attribution (required by Kokoro-82M v1.0 for its training corpus):
+  * Koniwa `tnc` (<1 hour, CC BY 3.0, https://github.com/koniwa/koniwa)
+  * SIWIS (<11 hours, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/2353)
+- Opal TTS 1 is not made or endorsed by hexgrad.
+
+Opal TTS 1 Power synthesizes speech and performs zero-shot voice cloning using Qwen3-TTS-12Hz-1.7B
+(CustomVoice and Base) by the Qwen team, Alibaba Cloud (https://github.com/QwenLM/Qwen3-TTS,
+https://huggingface.co/Qwen), licensed under the Apache License 2.0 (see LICENSE-Qwen).
+- Opal TTS 1 Power is not made or endorsed by Alibaba Cloud or the Qwen team.
+
+Opal 1 Music generates music using ACE-Step v1 3.5B (ACE-Step/ACE-Step-v1-3.5B,
+https://github.com/ace-step/ACE-Step) by ACE Studio and StepFun, Apache License 2.0 (verbatim
+license in tools/ace-step/LICENSE).
+- Opal 1 Music is not made or endorsed by ACE Studio or StepFun.
+
+Opal 1 Music Power generates music using ACE-Step 1.5 (ACE-Step/Ace-Step1.5,
+https://github.com/ACE-Music/ACE-Step-1.5) by ACE Studio and StepFun, MIT License (see
+LICENSE-ACE-Step-1.5), including acestep-v15-turbo, AutoencoderOobleck VAE, Qwen3-Embedding-0.6B,
+and acestep-5Hz-lm-0.6B.
+- Opal 1 Music Power is not made or endorsed by ACE Studio or StepFun.

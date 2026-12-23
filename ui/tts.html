@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opal TTS 1 Power</title>
+<link rel="icon" href="data:image/png;base64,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">
+<style>
+  :root {
+    --bg:#faf9f6; --side:#f2f0eb; --card:#ffffff; --fg:#1f1d1a; --muted:#77716a; --line:#e6e2da;
+    --hover:#e8e5de; --accent:#1f6f68; --accent-fg:#fff; --shadow:0 1px 2px #0000000a, 0 6px 24px #00000012;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1f1e1c; --side:#181816; --card:#2a2927; --fg:#eceae6; --muted:#9d978f; --line:#373531;
+            --hover:#2e2d2a; --accent:#6cc4b6; --accent-fg:#10201e; --shadow:0 1px 2px #00000040, 0 8px 28px #00000040; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--fg);
+         font:15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  button, input, textarea, select { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  [hidden] { display:none !important; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--side); flex-wrap:wrap; }
+  header h1 { font:400 22px/1.2 "Iowan Old Style", Georgia, serif; margin:0; }
+  .snav { display:flex; align-items:center; gap:2px; flex-wrap:wrap; }
+  .snav a { font-size:13px; color:var(--muted); text-decoration:none; padding:4px 9px; border-radius:8px; }
+  .snav a:hover { background:var(--hover); color:var(--fg); }
+  .snav a.on { background:var(--card); color:var(--fg); font-weight:500; box-shadow:0 0 0 1px var(--line); }
+  #model { height:32px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:14px; font-weight:500; cursor:pointer; }
+  #state { margin-left:auto; font-size:13px; color:var(--muted); }
+  main { flex:1; display:flex; flex-direction:column; max-width:960px; width:100%; margin:0 auto; padding:24px 20px 16px; }
+  #top { flex:1; }
+  #form { position:sticky; bottom:16px; margin-top:18px; z-index:2; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:12px 14px; box-shadow:var(--shadow); }
+  textarea { width:100%; border:0; background:none; resize:vertical; outline:none; min-height:72px; display:block; }
+  textarea::placeholder { color:var(--muted); }
+  .opts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .opts label { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+  select, input[type=text] { height:32px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:14px; }
+  input[type=range] { accent-color:var(--accent); }
+  #instruct { min-width:220px; flex:1 1 220px; }
+  .tabs { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .tabs button { border:0; background:none; padding:4px 10px; font-size:13px; cursor:pointer; color:var(--muted); }
+  .tabs button.on { background:var(--hover); color:var(--fg); font-weight:500; }
+  .clone-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .upbtn { height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); cursor:pointer; font-size:13px; }
+  .upbtn:hover { background:var(--hover); }
+  #refText { flex:1 1 240px; }
+  #go { margin-left:auto; height:36px; padding:0 18px; border:0; border-radius:18px; background:var(--accent); color:var(--accent-fg); font-weight:600; cursor:pointer; }
+  #go:disabled { opacity:.4; cursor:default; }
+  .msg { margin:14px 2px 0; font-size:14px; color:var(--muted); }
+  .msg.err { color:#d4574e; }
+  .legal-bar { margin-top:8px; padding-top:8px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .legal-bar a { color:var(--accent); text-decoration:underline; }
+  #list { display:flex; flex-direction:column; gap:14px; }
+  article.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  article.card .txt { margin-bottom:10px; white-space:pre-wrap; }
+  article.card audio { width:100%; height:40px; }
+  .foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; flex-wrap:wrap; }
+  .meta { color:var(--muted); font:12px "Cascadia Code", Consolas, monospace; }
+  .dl { border:1px solid var(--line); border-radius:10px; padding:3px 10px; font-size:13px; text-decoration:none; color:inherit; }
+  .dl:hover { background:var(--hover); }
+  .empty { color:var(--muted); text-align:center; padding:40px 0; }
+  .pending { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; text-align:center; }
+  .opal { width:92px; height:78px; margin:0 auto 12px; position:relative; border-radius:50%; overflow:hidden; isolation:isolate;
+          background:radial-gradient(ellipse at 50% 45%, #f4f5f2 0%, #eceeea 55%, #d9dcd7 100%);
+          box-shadow:inset 0 -8px 14px #0000001f, 0 8px 20px #00000024; }
+  .opal span { position:absolute; inset:0; clip-path:ellipse(50% 50%); }
+  .opal i { position:absolute; left:30%; top:30%; width:40%; height:40%; border-radius:50%; filter:blur(8px); opacity:.85;
+            animation:orbit var(--d) linear infinite; animation-delay:var(--o); }
+  .opal i:nth-child(1) { background:#3fc1c9; --d:3.2s; --o:0s; --r:22px; }
+  .opal i:nth-child(2) { background:#6f8ff0; --d:4.1s; --o:-1.3s; --r:18px; }
+  .opal i:nth-child(3) { background:#2fbf8f; --d:2.7s; --o:-2s; --r:24px; }
+  .opal i:nth-child(4) { background:#f0a060; --d:3.6s; --o:-.6s; --r:19px; }
+  @keyframes orbit { from { transform:rotate(0) translateX(var(--r)) rotate(0); } to { transform:rotate(360deg) translateX(var(--r)) rotate(-360deg); } }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>TTS</h1>
+  <nav class="snav" aria-label="Studios">
+    <a href="/">Chat</a>
+    <a href="/code">Code</a>
+    <a href="/image">Image</a>
+    <a href="/video">Video</a>
+    <a href="/worlds">Worlds</a>
+    <a href="/3d">3D</a>
+    <a href="/tts" class="on" aria-current="page">TTS</a>
+    <a href="/music">Music</a>
+  </nav>
+  <select id="model" aria-label="TTS model">
+    <option value="power" selected>Opal TTS 1 Power</option>
+    <option value="opal">Opal TTS 1</option>
+  </select>
+  <span id="state">Starting…</span>
+</header>
+<main>
+  <div id="top">
+    <div id="list"></div>
+    <p id="msg" class="msg"></p>
+  </div>
+  <form id="form" class="box">
+    <textarea id="text" aria-label="Text to speak" placeholder="Type what you want Opal to say…" maxlength="5000"></textarea>
+    <div class="opts">
+      <div id="powerTabs" class="tabs" role="tablist">
+        <button type="button" class="on" data-mode="custom">Preset voice</button>
+        <button type="button" data-mode="clone">Clone voice</button>
+      </div>
+      <label id="voiceL">Voice <select id="voice"></select></label>
+      <label id="langL">Language <select id="lang"></select></label>
+      <input id="instruct" type="text" placeholder="Style/emotion (optional, e.g. Warm calm narrator)" maxlength="500">
+      <label id="speedL">Speed <input id="speed" type="range" min="0.5" max="2.0" step="0.05" value="1.0"><span id="speedVal">1.00×</span></label>
+      <button id="go" type="submit" disabled>Speak</button>
+    </div>
+    <div id="cloneRow" class="clone-row" hidden>
+      <label class="upbtn">Upload reference clip (3–15s) <input id="refFile" type="file" accept="audio/*" class="sr"></label>
+      <span id="refName" style="font-size:13px;color:var(--muted)">No clip selected</span>
+      <input id="refText" type="text" placeholder="Transcript of reference clip (optional, improves accuracy)" maxlength="1000">
+    </div>
+    <div class="legal-bar">
+      <span id="legalText"></span>
+      <a href="/legal/apache-2.0" target="_blank" rel="noopener">Apache 2.0 License</a>
+      <a href="/legal/notice" target="_blank" rel="noopener">Licenses &amp; Notices</a>
+    </div>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const HEADERS = { "Content-Type": "application/json", "X-Opal": "1" };
+const KEY = "opal-tts-clips", MKEY = "opal-tts-model-v1";
+let clips = []; try { clips = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+try { const sm = localStorage.getItem(MKEY); if (sm === "opal" || sm === "power") $("model").value = sm; } catch {}
+let ready = false, busy = false, pollToken = 0, powerMode = "custom", refAudioB64 = null;
+
+const curModel = () => $("model").value;
+const modelTitle = (m = curModel()) => m === "power" ? "Opal TTS 1 Power" : "Opal TTS 1";
+const post = async (path, body) => (await fetch("/tts" + path, {
+  method: "POST", headers: HEADERS, body: JSON.stringify({ model: curModel(), ...(body || {}) })
+})).json();
+function say(text, err) { $("msg").textContent = text; $("msg").className = "msg" + (err ? " err" : ""); }
+function keep() { clips = clips.slice(0, 50); try { localStorage.setItem(KEY, JSON.stringify(clips)); } catch {} }
+const bottom = () => scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+const pend = document.createElement("div");
+pend.className = "pending"; pend.setAttribute("role", "status");
+pend.innerHTML = `<div class="opal" aria-hidden="true"><span><i></i><i></i><i></i><i></i></span></div><span class="pt"></span> <span class="ps"></span>`;
+let t0 = 0;
+function showPending(txt) {
+  pend.querySelector(".pt").textContent = txt;
+  if (!pend.isConnected) { t0 = Date.now(); pend.querySelector(".ps").textContent = ""; $("list").querySelector(".empty")?.remove(); $("list").append(pend); bottom(); }
+}
+function hidePending() { pend.remove(); }
+setInterval(() => { if (pend.isConnected) pend.querySelector(".ps").textContent = ` · ${Math.round((Date.now() - t0) / 1000)}s`; }, 1000);
+
+function syncModelUI() {
+  const power = curModel() === "power";
+  document.title = modelTitle();
+  $("powerTabs").hidden = !power;
+  $("langL").hidden = !power;
+  $("instruct").hidden = !power || powerMode === "clone";
+  $("voiceL").hidden = power && powerMode === "clone";
+  $("cloneRow").hidden = !power || powerMode !== "clone";
+  $("speedL").hidden = power;
+  if (power) {
+    $("legalText").innerHTML = 'Opal TTS 1 Power uses <b>Qwen3-TTS-12Hz-1.7B</b> by Alibaba Cloud (Apache 2.0) · 10 languages &amp; voice cloning.';
+  } else {
+    $("legalText").innerHTML = 'Opal TTS 1 uses <b>Kokoro-82M v1.0</b> by hexgrad (Apache 2.0) · includes Koniwa (CC BY 3.0) &amp; SIWIS (CC BY 4.0) attributions.';
+  }
+}
+
+document.querySelectorAll("#powerTabs button").forEach(b => {
+  b.onclick = () => {
+    powerMode = b.dataset.mode;
+    document.querySelectorAll("#powerTabs button").forEach(x => x.classList.toggle("on", x === b));
+    syncModelUI();
+  };
+});
+$("speed").oninput = () => { $("speedVal").textContent = Number($("speed").value).toFixed(2) + "×"; };
+$("refFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 15_000_000) { say("Reference clip must be under 15 MB.", true); return; }
+  const r = new FileReader();
+  r.onload = () => { refAudioB64 = r.result; $("refName").textContent = f.name; };
+  r.readAsDataURL(f);
+};
+
+function populateVoices(voices, languages) {
+  const vsel = $("voice"), prev = vsel.value;
+  vsel.innerHTML = "";
+  (voices || []).forEach(v => {
+    const o = document.createElement("option");
+    if (typeof v === "string") { o.value = v; o.textContent = v; }
+    else { o.value = v.id; o.textContent = v.name; }
+    vsel.append(o);
+  });
+  if (prev && [...vsel.options].some(o => o.value === prev)) vsel.value = prev;
+  else if ([...vsel.options].some(o => o.value === "af_heart")) vsel.value = "af_heart";
+
+  if (languages && languages.length) {
+    const lsel = $("lang"), lprev = lsel.value;
+    lsel.innerHTML = "";
+    languages.forEach(l => { const o = document.createElement("option"); o.value = l; o.textContent = l; lsel.append(o); });
+    if (lprev && [...lsel.options].some(o => o.value === lprev)) lsel.value = lprev;
+  }
+}
+
+function render() {
+  const on = pend.isConnected;
+  if (!clips.length) {
+    $("list").innerHTML = on ? "" : `<div class="empty">Your speech clips will appear here. They're also saved in Music\\Opal TTS.</div>`;
+    if (on) $("list").append(pend);
+    return;
+  }
+  $("list").innerHTML = "";
+  [...clips].reverse().forEach(c => {
+    const el = document.createElement("article"); el.className = "card";
+    el.innerHTML = `<div class="txt"></div><audio controls preload="metadata"></audio>
+      <div class="foot"><span class="meta"></span><a class="dl" download>Download .wav</a></div>`;
+    el.querySelector(".txt").textContent = c.text;
+    el.querySelector("audio").src = "/tts/file/" + c.file;
+    const tag = c.model === "power" ? "Opal TTS 1 Power" : "Opal TTS 1";
+    el.querySelector(".meta").textContent = `${tag} · ${c.voice} · ${c.duration}s · ${c.seconds}s`;
+    const dl = el.querySelector(".dl"); dl.href = "/tts/file/" + c.file; dl.download = c.file;
+    $("list").append(el);
+  });
+  if (on) $("list").append(pend);
+}
+
+async function follow() { try { const s = await post("/status"); if (busy && s.msg && s.msg !== "Ready") showPending(s.msg); } catch {} }
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || busy || !ready) return;
+  busy = true; $("go").disabled = true; $("model").disabled = true; say("");
+  showPending("Synthesizing speech…");
+  const watch = setInterval(follow, 1000);
+  try {
+    const body = curModel() === "power"
+      ? (powerMode === "clone"
+        ? { text, mode: "clone", language: $("lang").value || "Auto", ref_audio: refAudioB64, ref_text: $("refText").value.trim() }
+        : { text, mode: "custom", voice: $("voice").value, language: $("lang").value || "Auto", instruct: $("instruct").value.trim() })
+      : { text, voice: $("voice").value, speed: +$("speed").value };
+    const r = await post("/speak", body);
+    if (r.error) throw new Error(r.error);
+    clips.unshift({ ...r, text }); keep(); hidePending(); render(); bottom();
+    say(`Spoke ${r.duration}s clip in ${r.seconds}s. Saved in Music\\Opal TTS.`);
+  } catch (e) { hidePending(); say(e.message, true); }
+  clearInterval(watch); busy = false; $("model").disabled = false; $("go").disabled = !ready;
+};
+
+async function poll(tok) {
+  if (tok !== pollToken) return;
+  try {
+    const s = await post("/status");
+    if (tok !== pollToken) return;
+    ready = s.status === "ok";
+    $("state").textContent = ready ? "Ready" : s.status === "error" ? "Couldn't load" : s.msg || "Starting…";
+    if (s.status === "error") { hidePending(); say(s.msg, true); return; }
+    if (!ready) { showPending(s.msg || "Starting…"); setTimeout(() => poll(tok), 1500); }
+    else { populateVoices(s.voices, s.languages); hidePending(); $("go").disabled = busy; render(); bottom(); }
+  } catch { if (tok === pollToken) $("state").textContent = "Opal isn't running"; }
+}
+async function openTTS() {
+  const tok = ++pollToken;
+  ready = false; $("go").disabled = true; say("");
+  syncModelUI();
+  $("state").textContent = `Starting ${modelTitle()}…`;
+  showPending(`Starting ${modelTitle()}…`);
+  const r = await post("/open").catch(e => ({ error: e.message }));
+  if (tok !== pollToken) return;
+  if (r.error) { hidePending(); $("state").textContent = "Not available"; say(r.error, true); return; }
+  poll(tok);
+}
+$("model").addEventListener("change", () => {
+  if (busy) return;
+  try { localStorage.setItem(MKEY, curModel()); } catch {}
+  openTTS();
+});
+syncModelUI(); render(); openTTS();
+addEventListener("pagehide", () => fetch("/tts/close", { method: "POST", headers: HEADERS, body: JSON.stringify({ model: curModel() }), keepalive: true }));
+</script>
+</body>
+</html>

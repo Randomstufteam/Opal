@@ -1,0 +1,32 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Build & local caches
+build/
+logs/
+.claude/
+*.log
+Opal Setup.exe
+pictures_by_difficulty.html
+
+# Models, checkpoints, datasets, samples & generated media
+models/
+checkpoints/
+data/
+samples/
+Music/
+
+# Unrelated scratch / sibling subprojects in workspace root
+explainer_videos/
+faces_reimagined/
+fac_to_jpg/
+
+# Third-party cloned repos & binaries under tools/ (keep Opal helper scripts)
+tools/*
+!tools/__init__.py
+!tools/video_finish.py
+!tools/flashvsr_upscale.py

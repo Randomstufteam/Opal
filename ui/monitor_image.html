@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opal Image monitor</title>
+<style>
+  :root { --bg:#f4f3f1; --fg:#1c1b1a; --muted:#6d6964; --line:#dedad4; --card:#fff; --well:#e9e7e3;
+          --accent:#6a7cff; --ok:#2e9d62; --warn:#c98a1b; --bad:#c44b4b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#ecebe8; --muted:#94908a; --line:#2a2a29;
+          --card:#1c1c1b; --well:#232322; --accent:#8d9bff; --ok:#4cc38a; --warn:#e0a83a; --bad:#e06c6c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 48px; display:grid; gap:20px; }
+  .num { font-variant-numeric:tabular-nums; }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .gem { width:26px; height:26px; border-radius:8px; background:conic-gradient(from 200deg,#8fd3f4,#c3a6ff,#ffb3c7,#9be7c4,#8fd3f4); flex:none; }
+  h1 { font-size:21px; margin:0; font-weight:650; }
+  .sub { color:var(--muted); font-size:13px; }
+  #state { margin-left:auto; font-size:13px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); }
+  #state.live { color:var(--ok); border-color:var(--ok); } #state.paused { color:var(--warn); border-color:var(--warn); }
+  #state.done { color:var(--accent); border-color:var(--accent); }
+  h2 { font-size:15px; font-weight:650; margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .head .sub { margin-left:auto; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:2fr repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .stats > div { background:var(--card); padding:14px 16px; min-width:0; }
+  .k { color:var(--muted); font-size:12px; }
+  .v { font-size:22px; font-weight:650; letter-spacing:-.3px; }
+  .bar { height:8px; background:var(--well); border-radius:999px; overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; background:linear-gradient(90deg,#8fd3f4,#c3a6ff); width:0; transition:width .6s; }
+  #task { color:var(--muted); font-size:13px; margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* gallery */
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .seg button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:5px 12px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--well); color:var(--fg); font-weight:600; }
+  #scrub { font:inherit; font-size:15px; color:var(--fg); background:var(--well); border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-left:6px; }
+  .gallery { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  figure { margin:0; }
+  .frame { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--well); }
+  .frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .frame img:not([src]) { visibility:hidden; }
+  .frame .tag { position:absolute; left:8px; top:8px; font-size:11px; padding:2px 8px; border-radius:999px;
+                background:#000a; color:#fff; backdrop-filter:blur(4px); }
+  .frame .empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; text-align:center; padding:12px; }
+  figcaption { font-size:13px; color:var(--muted); margin-top:6px; line-height:1.4; }
+  .hold { cursor:pointer; user-select:none; -webkit-user-select:none; }
+
+  /* learning now */
+  .trio { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:720px; }
+  .cap { margin-top:12px; font-size:15px; }
+  .cap q { quotes:"\201C" "\201D"; }
+  .strip { display:grid; grid-template-columns:repeat(12, 1fr); gap:6px; margin-top:14px; }
+  .strip button { padding:0; border:2px solid transparent; border-radius:7px; overflow:hidden; aspect-ratio:1; background:var(--well); cursor:pointer; }
+  .strip button[aria-current="true"] { border-color:var(--accent); }
+  .strip img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  .caplist { display:grid; gap:14px; }
+  .caprow { display:grid; grid-template-columns:150px 1fr; gap:14px; align-items:start; }
+  .caprow img { width:150px; height:150px; object-fit:cover; border-radius:10px; display:block; background:var(--well); }
+  .caprow .k { margin-bottom:2px; }
+  .caprow p { margin:0 0 8px; font-size:14px; line-height:1.45; }
+  .caprow .was { color:var(--muted); }
+  .chip { display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:6px; }
+  @media (max-width:520px) { .caprow { grid-template-columns:96px 1fr; } .caprow img { width:96px; height:96px; } }
+  main img { cursor:zoom-in; }
+  dialog#zoom { border:0; padding:0; background:transparent; max-width:min(92vw, 860px); width:100%; color:#fff; }
+  dialog#zoom::backdrop { background:#000d; }
+  #zoom-img { width:100%; max-height:78vh; object-fit:contain; display:block; border-radius:10px; cursor:zoom-out; }
+  #zoom-cap { margin:10px 2px 0; font-size:14px; line-height:1.5; }
+  #zoom button { position:fixed; top:14px; right:14px; font:inherit; font-size:14px; padding:6px 14px; border-radius:999px;
+                 border:1px solid #fff6; background:#0008; color:#fff; cursor:pointer; }
+  .two { display:grid; grid-template-columns:3fr 2fr; gap:20px; }
+  svg { width:100%; height:200px; display:block; }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
+  @media (max-width:820px) {
+    .stats { grid-template-columns:1fr 1fr; } .stats > div:first-child { grid-column:1 / -1; }
+    .gallery, .trio { grid-template-columns:1fr 1fr; } .two { grid-template-columns:1fr; }
+    .strip { grid-template-columns:repeat(6, 1fr); }
+  }
+  @media (max-width:480px) { .trio { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="gem" aria-hidden="true"></span>
+    <div><h1>Opal Image</h1><div class="sub">Training a LoRA on the 50-step FLUX.2 [klein] base 4B, in 8-bit</div></div>
+    <span id="state" role="status">Connecting…</span>
+  </header>
+
+  <section class="stats" aria-label="Training progress">
+    <div><div class="k">Progress</div><div class="v num" id="steps">–</div><div class="bar"><div id="bar"></div></div><div id="task"></div></div>
+    <div><div class="k">Time left</div><div class="v num" id="eta">–</div></div>
+    <div><div class="k">Speed</div><div class="v num" id="speed">–</div></div>
+    <div><div class="k">Loss (smoothed)</div><div class="v num" id="loss">–</div></div>
+    <div><div class="k">GPU memory</div><div class="v num" id="vram">–</div></div>
+  </section>
+
+  <section class="card" id="dlcard" aria-labelledby="dl-title" hidden>
+    <div class="head"><h2 id="dl-title">Newest pictures downloaded</h2><span class="sub num" id="dl-n"></span></div>
+    <div class="strip" id="dlstrip"></div>
+  </section>
+
+  <section class="card" id="capcard" aria-labelledby="k-title" hidden>
+    <div class="head"><h2 id="k-title">Opal Flash 1 is writing captions</h2><span class="sub num" id="k-rate"></span></div>
+    <div class="caplist" id="caplist"></div>
+  </section>
+
+  <section class="card" aria-labelledby="g-title">
+    <div class="head">
+      <h2 id="g-title">What Opal draws</h2>
+      <label class="sub">Show <select id="scrub" aria-label="Which pictures to show"><option>no pictures yet</option></select></label>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <p class="note">Opal's newest finished pictures, drawn from the same 6 prompts every 1,000 steps. Pick an older step to compare. Tap a picture to enlarge it.</p>
+  </section>
+
+  <section class="card" aria-labelledby="f-title">
+    <div class="head"><h2 id="f-title">What the app will draw</h2><span class="sub num" id="f-step"></span></div>
+    <div class="gallery" id="fast"></div>
+    <p class="note">The same 6 prompts on the fast 4-step model the app uses, with Opal's add-on. Redrawn every 4,000 steps. If these turn grainy, the add-on is too strong for the fast model.</p>
+  </section>
+
+  <section class="card" aria-labelledby="l-title">
+    <div class="head"><h2 id="l-title">A training photo, and Opal's drawing of it</h2><span class="sub num" id="l-step"></span></div>
+    <div class="pair">
+      <figure><div class="frame"><img id="i-in" alt=""><span class="tag">Real photo</span></div></figure>
+      <figure><div class="frame"><img id="i-out" alt=""><span class="tag">Opal drew this from the caption</span></div></figure>
+    </div>
+    <div class="cap" id="cap"></div>
+    <div class="strip" id="strip" aria-label="Earlier drawings"></div>
+    <p class="note">Every 250 steps Opal reads the caption of a photo it's learning from and draws its own version.</p>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="c-title">
+      <div class="head"><h2 id="c-title">Check score</h2><span class="sub">lower is better · same 16 held-back photos every 250 steps</span></div>
+      <svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Loss over training steps"></svg>
+    </section>
+    <section class="card" aria-labelledby="d-title">
+      <div class="head"><h2 id="d-title">Data</h2></div>
+      <div class="k">Training pictures</div><div class="v num" id="pics">–</div>
+      <div class="bar"><div id="prep-bar"></div></div><div class="note" id="prep"></div>
+    </section>
+  </div>
+</main>
+<dialog id="zoom" aria-label="Enlarged picture">
+  <img id="zoom-img" alt="">
+  <p id="zoom-cap"></p>
+  <button type="button" aria-label="Close">Close</button>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+let D = null, pick = null, scrubbed = false;
+const fmt = n => n.toLocaleString();
+function dur(s) { if (!isFinite(s) || s < 0) return "–"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.round(s % 3600 / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; }
+const pv = (step, k) => `/f/previews/${String(step).padStart(6, "0")}_${k}.jpg?2`;   // ?2: skips copies browsers kept from the 4-step run
+
+$("scrub").onchange = () => { scrubbed = $("scrub").selectedIndex > 0; gallery(); };   // option 0 = newest
+const stepName = (s, at) => s.final === at ? "Final result" : at === 0 ? "Before training" : "Step " + fmt(at);
+
+function gallery() {
+  const s = D?.stages?.image, g = $("gallery");
+  const prompts = s?.prompts || [], steps = s?.previews || [];
+  const at = +$("scrub").value, tag = steps.length ? stepName(s, at) : "";
+  const tiles = prompts.map((p, k) => `<figure><div class="frame">${steps.length
+      ? `<img src="${pv(at, k)}" alt="${tag}: ${p.replace(/"/g, "&quot;")}" loading="lazy"><span class="tag">${tag}</span>`
+      : `<div class="empty">Drawn once training starts</div>`}</div><figcaption>${p}</figcaption></figure>`);
+  g.innerHTML = tiles.join("") || `<div class="sub">Waiting for training to start…</div>`;
+  const f = (s?.fast || []).at(-1), fk = f + "|" + prompts.length;
+  if ($("fast").dataset.k === fk) return;                      // only rebuild when a new check lands
+  $("fast").dataset.k = fk;
+  $("f-step").textContent = f === undefined ? "" : stepName(s, f);
+  $("fast").innerHTML = prompts.map((p, k) => `<figure><div class="frame">${f === undefined
+      ? `<div class="empty">First drawn at the next 4,000 steps</div>`
+      : `<img src="/f/fast/${String(f).padStart(6, "0")}_${k}.jpg" alt="4-step, ${stepName(s, f)}: ${p.replace(/"/g, "&quot;")}" loading="lazy"><span class="tag">4-step</span>`
+      }</div><figcaption>${p}</figcaption></figure>`).join("");
+}
+
+function learning() {
+  const s = D?.stages?.image, rec = s?.drawn || [];
+  if (!rec.length) { $("cap").textContent = "The first drawing appears a few minutes after training starts."; $("strip").innerHTML = ""; return; }
+  const r = rec.find(x => x[0] === pick) || rec[rec.length - 1];
+  $("i-in").src = `/f/pics/${String(r[1]).padStart(5, "0")}.jpg`;
+  $("i-out").src = `/f/drawn/${String(r[0]).padStart(6, "0")}.jpg`;
+  $("l-step").textContent = stepName(s, r[0]) + (pick === null ? " · newest" : "");
+  $("cap").innerHTML = `Caption: <q></q>`; $("cap").querySelector("q").textContent = r[2];
+  $("strip").innerHTML = rec.map(x => `<button aria-current="${x[0] === r[0]}" data-s="${x[0]}" title="${stepName(s, x[0])}">
+      <img src="/f/drawn/${String(x[0]).padStart(6, "0")}.jpg" alt="Opal's drawing at ${stepName(s, x[0])}"></button>`).join("");
+  $("strip").querySelectorAll("button").forEach(b => b.onclick = () => { const v = +b.dataset.s; pick = pick === v ? null : v; learning(); });
+}
+
+function chart(h) {
+  const svg = $("chart");
+  if (!h || h.length < 2) { svg.innerHTML = `<text x="300" y="100" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Line starts after the check at step 250</text>`; return; }
+  const xs = h.map(p => p[0]), ys = h.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys), pad = (y1 - y0) * .1 || .01;
+  const X = x => (x - x0) / (x1 - x0 || 1) * 590 + 5, Y = y => 190 - (y - y0 + pad) / (y1 - y0 + 2 * pad) * 180;
+  svg.innerHTML = `<polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"
+      points="${h.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>
+    <text x="6" y="16" font-size="12" fill="currentColor" opacity=".55">${y1.toFixed(3)}</text>
+    <text x="6" y="194" font-size="12" fill="currentColor" opacity=".55">${y0.toFixed(3)}</text>`;
+}
+
+async function tick() {
+  try { D = await (await fetch("/progress")).json(); } catch { $("state").textContent = "Monitor offline"; $("state").className = ""; return; }
+  const s = D.stages.image, p = D.stages["image-prep"];
+  const st = $("state");
+  if (s && !(p && !p.done && p.updated > s.updated)) {       // data being rebuilt: show the prep, not an older run
+    const fresh = D.now - s.updated < (s.task.startsWith("Drawing") ? 600 : 90);   // previews send no update while drawing
+    st.textContent = s.done ? "Finished" : fresh ? "Training" : "Paused or stopped";
+    st.className = s.done ? "done" : fresh ? "live" : "paused";
+    $("steps").textContent = `${fmt(s.step)} / ${fmt(s.total)}`;
+    $("bar").style.width = (100 * s.step / s.total) + "%";
+    $("task").textContent = s.task || "";
+    $("eta").textContent = s.done ? "done" : dur((s.total - s.step) * s.sec_per_step);
+    $("speed").textContent = s.sec_per_step ? s.sec_per_step.toFixed(1) + " s/step" : "–";
+    $("loss").textContent = s.loss != null ? s.loss.toFixed(4) : "–";
+    $("vram").textContent = s.vram_gb ? s.vram_gb + " GB" : "–";
+    const sc = $("scrub"), steps = s.previews || [], key = steps.join() + "|" + s.final;
+    if (steps.length && sc.dataset.key !== key) {
+      const keep = scrubbed ? sc.value : null;
+      sc.dataset.key = key;
+      sc.innerHTML = steps.slice().reverse().map((at, j) =>
+        `<option value="${at}">${stepName(s, at)}${j === 0 && steps.length > 1 ? " (newest)" : ""}</option>`).join("");
+      if (keep !== null) sc.value = keep;
+      gallery();
+    }
+    learning(); chart(s.check);
+  } else if (p) {
+    const fresh = D.now - p.updated < 600;                  // downloads skip unchosen photos, so reports can be minutes apart
+    st.textContent = p.done ? "Data ready" : fresh ? "Preparing data" : "Prep paused or stopped";
+    st.className = p.done ? "done" : fresh ? "live" : "paused";
+    $("steps").textContent = p.done ? "Data ready" : `Preparing data · ${Math.floor(100 * p.step / p.total)}%`;
+    $("bar").style.width = (100 * p.step / p.total) + "%";
+    $("task").textContent = (p.task || "") + " · training starts when the data is ready";
+    $("eta").textContent = p.done ? "–" : dur((p.total - p.step) * p.sec_per_step) + " (prep)";
+    gallery(); learning(); chart();
+  }
+  // newest downloads: pictures are numbered in download order, so the count in the task names the latest files
+  const m = !p?.done && /Downloading the chosen [\w -]*?(?:pictures|photos): ([\d,]+) of ([\d,]+)/.exec(p?.task || "");
+  $("dlcard").hidden = !m;
+  if (m) {
+    const n = +m[1].replace(/,/g, ""), from = Math.max(0, n - 12);
+    $("dl-n").textContent = `${m[1]} of ${m[2]}`;
+    if ($("dlstrip").dataset.n !== String(n)) {
+      $("dlstrip").dataset.n = n;
+      $("dlstrip").innerHTML = Array.from({ length: n - from }, (_, j) => from + j).reverse().map(i =>
+        `<button tabindex="-1"><img src="/f/pics/${String(i).padStart(5, "0")}.jpg" alt="Downloaded picture ${i + 1}"></button>`).join("");
+    }
+  }
+  const caps = p?.captions || [], card = $("capcard");
+  card.hidden = !caps.length || (p.done && s);
+  if (caps.length) {
+    $("k-rate").textContent = p.caption_rate ? `${p.caption_rate.toFixed(2)} s per picture` : "";
+    const GROUP = { all3: "hands + crowd + text", hands: "hands", crowds: "crowd", text: "text", general: "everyday" };
+    const key = caps.map(c => c[0]).join();
+    if (card.dataset.key !== key) {
+      card.dataset.key = key;
+      $("caplist").innerHTML = caps.slice().reverse().map(c => `<div class="caprow">
+          <img src="/f/pics/${String(c[0]).padStart(5, "0")}.jpg" alt="Training picture ${c[0]}">
+          <div><div class="k">Opal's caption<span class="chip">${GROUP[c[3]] || "picture"}</span></div><p class="opal"></p>
+               <div class="k">Original caption</div><p class="was"></p></div></div>`).join("");
+      $("caplist").querySelectorAll(".caprow").forEach((row, j) => {
+        const c = caps[caps.length - 1 - j];
+        row.querySelector(".opal").textContent = c[1]; row.querySelector(".was").textContent = c[2] || "–";
+      });
+    }
+  }
+  if (p) {
+    $("pics").textContent = p.done ? fmt(s?.pics || p.total / 4) : "preparing";
+    $("prep-bar").style.width = (100 * p.step / p.total) + "%";
+    $("prep").textContent = (p.task || "") + (!p.done && p.sec_per_step ? ` · about ${dur((p.total - p.step) * p.sec_per_step)} left` : "");
+  }
+}
+// click any picture to see it large (Esc, a click or the button closes it)
+document.addEventListener("click", ev => {
+  const img = ev.target.closest("img");
+  if (!img || img.closest("dialog") || !img.src) return;
+  ev.preventDefault();
+  const fig = img.closest("figure"), row = img.closest(".caprow");
+  $("zoom-img").src = img.src; $("zoom-img").alt = img.alt;
+  $("zoom-cap").textContent = row ? row.querySelector(".opal").textContent : fig?.querySelector("figcaption")?.textContent || img.alt;
+  $("zoom").showModal();
+});
+$("zoom").addEventListener("click", ev => { if (ev.target.id !== "zoom-cap") $("zoom").close(); });
+tick(); setInterval(tick, 4000);
+</script>
+</body>
+</html>

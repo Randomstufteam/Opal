@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opal Video monitor</title>
+<style>
+  :root { --bg:#f4f3f1; --fg:#1c1b1a; --muted:#6d6964; --line:#dedad4; --card:#fff; --well:#e9e7e3;
+          --accent:#6a7cff; --ok:#2e9d62; --warn:#c98a1b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#ecebe8; --muted:#94908a; --line:#2a2a29;
+          --card:#1c1c1b; --well:#232322; --accent:#8d9bff; --ok:#4cc38a; --warn:#e0a83a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 48px; display:grid; gap:20px; }
+  .num { font-variant-numeric:tabular-nums; }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .gem { width:26px; height:26px; border-radius:8px; background:conic-gradient(from 200deg,#8fd3f4,#c3a6ff,#ffb3c7,#9be7c4,#8fd3f4); flex:none; }
+  h1 { font-size:21px; margin:0; font-weight:650; }
+  h2 { font-size:15px; font-weight:650; margin:0 0 12px; }
+  .sub, .k { color:var(--muted); font-size:13px; }
+  #state { margin-left:auto; font-size:13px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); }
+  #state.live { color:var(--ok); border-color:var(--ok); } #state.done { color:var(--accent); border-color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .stage { display:grid; grid-template-columns:200px 1fr 110px; gap:4px 16px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .stage:first-of-type { border-top:0; }
+  .stage .name { font-weight:600; font-size:14px; }
+  .stage .pct { text-align:right; font-size:13px; color:var(--muted); }
+  .stage .task { grid-column:2 / 4; color:var(--muted); font-size:13px; }
+  .stage.wait .name { color:var(--muted); font-weight:500; }
+  .bar { height:8px; background:var(--well); border-radius:999px; overflow:hidden; }
+  .bar > div { height:100%; background:linear-gradient(90deg,#8fd3f4,#c3a6ff); width:0; transition:width .6s; }
+  .chip { display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin:4px 6px 0 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; }
+  figure { margin:0; }
+  video { width:100%; aspect-ratio:640/352; border-radius:10px; background:var(--well); display:block; object-fit:cover; }
+  figcaption { font-size:13px; color:var(--muted); margin-top:6px; line-height:1.4; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+  figcaption a { color:inherit; }
+  .empty { color:var(--muted); font-size:13px; }
+  svg { width:100%; height:180px; display:block; }
+  @media (max-width:640px) { .stage { grid-template-columns:1fr 70px; } .stage .bar { grid-column:1 / 3; grid-row:2; } .stage .task { grid-column:1 / 3; } }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="gem" aria-hidden="true"></div>
+    <div><h1>Opal Video</h1><div class="sub">Training monitor · add-on for steady long clips, fast motion, hands and physics</div></div>
+    <span id="state">Connecting…</span>
+  </header>
+
+  <section class="card" aria-label="Stages"><h2>Stages</h2><div id="stages"></div></section>
+
+  <section class="card" id="train-card" hidden>
+    <h2>Learning</h2>
+    <svg id="loss" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Training loss over steps"></svg>
+    <p class="k" id="loss-note"></p>
+  </section>
+
+  <section class="card">
+    <h2>What Opal Video makes</h2>
+    <p class="k" style="margin:-6px 0 12px">Made the way the app makes them: Wan 2.2 with LongLive-Plug, 4 steps, 5 seconds at 8 fps. New ones every 2,000 training steps, shown above the "before training" set.</p>
+    <div class="grid" id="previews"><p class="empty">No test clips yet.</p></div>
+  </section>
+
+  <section class="card"><h2>Newest training clips</h2><div class="grid" id="clips"><p class="empty">No clips cut yet.</p></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const STAGES = [
+  ["video-list", "Find CC0 videos"], ["video-clips", "Download and cut clips"], ["video-check", "Vision check and captions"],
+["video-latents", "Prepare for training"], ["video", "Train the add-on"]];
+const pct = s => s && s.total ? Math.min(100, 100 * s.step / s.total) : 0;
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function eta(s) {
+  if (!s || s.done || !s.sec_per_step || !s.total) return "";
+  const m = Math.round((s.total - s.step) * s.sec_per_step / 60);
+  return m >= 90 ? ` · about ${Math.round(m / 60)} h left` : ` · about ${m} min left`;
+}
+function clipCard(src, cap, link) {
+  return `<figure><video src="${src}" muted loop autoplay playsinline preload="metadata"></video>
+    <figcaption>${link ? `<a href="${link}" target="_blank" rel="noopener">${esc(cap)}</a>` : esc(cap)}</figcaption></figure>`;
+}
+function chart(h) {
+  if (!h || h.length < 2) return "";
+  const xs = h.map(p => p[0]), ys = h.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys) || 1;
+  const pts = h.map(([x, y]) => `${(x - x0) / ((x1 - x0) || 1) * 600},${170 - (y - y0) / ((y1 - y0) || 1) * 160}`).join(" ");
+  return `<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+let lastClips = "";
+async function tick() {
+  let D;
+  try { D = await (await fetch("/progress")).json(); } catch { $("state").textContent = "Monitor offline"; $("state").className = ""; return; }
+  const st = D.stages || {};
+  $("stages").innerHTML = STAGES.map(([k, label]) => {
+    const s = st[k];
+    const drops = s && s.dropped ? Object.entries(s.dropped).map(([w, n]) => `<span class="chip">${esc(w)}: ${n.toLocaleString()}</span>`).join("") : "";
+    return `<div class="stage${s ? "" : " wait"}"><div class="name">${label}</div>
+      <div class="bar" role="progressbar" aria-label="${label}" aria-valuenow="${pct(s).toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct(s)}%"></div></div>
+      <div class="pct num">${s ? (s.done ? "Done" : pct(s).toFixed(1) + "%") : "Waiting"}</div>
+      <div class="task">${s ? esc(s.task) + eta(s) : ""}${drops ? "<br>" + drops : ""}</div></div>`;
+  }).join("");
+  const cur = STAGES.find(([k]) => st[k] && !st[k].done && D.now - st[k].updated < 120);
+  $("state").textContent = cur ? `Working: ${cur[1]}` : STAGES.every(([k]) => st[k] && st[k].done) ? "Finished" : "Idle";
+  $("state").className = cur ? "live" : st.video && st.video.done ? "done" : "";
+
+  const t = st.video;
+  $("train-card").hidden = !t;
+  if (t) {
+    $("loss").innerHTML = chart(t.history);
+    $("loss-note").textContent = t.loss != null ? `Loss ${t.loss.toFixed(4)} at step ${t.step.toLocaleString()} of ${t.total.toLocaleString()}` : "";
+  }
+  try {
+    const m = await (await fetch("/video/made")).json(), pv = m.map(p => p[0]).join();
+    if (m.length && $("previews").dataset.key !== pv) {
+      $("previews").dataset.key = pv;
+      $("previews").innerHTML = m.map(p => clipCard(`/f/vpreviews/${p[0]}?v=${encodeURIComponent(pv)}`, p[1])).join("");
+    }
+  } catch {}
+  try {
+    const c = await (await fetch("/video/clips")).json(), key = c.map(x => x.clip).join();
+    if (c.length && key !== lastClips) {
+      lastClips = key;
+      $("clips").innerHTML = c.reverse().map(x => clipCard(`/f/clips/${x.clip}`, `${x.title} · CC0`, `https://archive.org/details/${encodeURIComponent(x.id)}`)).join("");
+    }
+  } catch {}
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>
